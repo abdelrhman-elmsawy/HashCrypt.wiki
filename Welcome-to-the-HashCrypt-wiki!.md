@@ -24,7 +24,7 @@ Python / Rust Compatibility | Shares audit storage and encrypted-audit interoper
 </body>
 </html># HashCrypt Documentation
 
-**HashCrypt 2.5.1 — Beta**
+**HashCrypt 2.5.1**
 
 HashCrypt is a Python-based hash identification and password-auditing toolkit with an experimental native Rust backend. It is designed for authorized security assessments, educational coursework, and controlled laboratory environments.
 
