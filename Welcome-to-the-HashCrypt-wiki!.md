@@ -1,80 +1,133 @@
 <html>
 <body>
-<!--StartFragment--><h1><span>HashCrypt Documentation</span></h1><p><strong><span>HashCrypt 2.2.0 — Beta</span></strong></p><p><span>HashCrypt is a Python-based hash identification and password-auditing toolkit designed for authorized security assessments, educational coursework, and controlled lab environments.</span></p><p><span>It combines hash analysis, dictionary and brute-force candidate searches, a command-line interface, an optional local web dashboard, and SQLite-based audit logging.</span></p><p><strong><span>HashCrypt does not decrypt hashes.</span></strong><span> It hashes candidate values and compares the resulting digests against the supplied target.</span></p><div><hr></div><h2><span>Project Overview</span></h2><p><span>HashCrypt is built around four core components:</span></p><ul><li><p><strong><span>Hash Identification:</span></strong><span> Analyzes hash structure, length, character composition, and recognizable format markers to rank possible algorithms.</span></p></li><li><p><strong><span>Candidate Search:</span></strong><span> Performs dictionary-based and brute-force searches using configurable parameters.</span></p></li><li><p><strong><span>User Interfaces:</span></strong><span> Provides a command-line interface and an optional Flask web dashboard.</span></p></li><li><p><strong><span>Audit &amp; Analytics:</span></strong><span> Stores local audit records in SQLite and provides statistics, filtering, reports, and CSV export.</span></p></li></ul><h2><span>Key Features</span></h2>
+<!--StartFragment--><h1><span>HashCrypt Documentation</span></h1><p><strong><span>HashCrypt 2.5.1 — Beta</span></strong></p><p><span>HashCrypt is a Python-based hash identification and password-auditing toolkit with an experimental native Rust backend. It is designed for authorized security assessments, educational coursework, and controlled laboratory environments.</span></p><p><span>HashCrypt combines hash identification, dictionary and brute-force candidate searches, mixed-algorithm hashlist processing, mutation rules, asynchronous jobs, a command-line interface, and a modern Astro + React dashboard served locally through Flask.</span></p><p><span>It also provides SQLite-based audit history, analytics, CSV/JSON exports, optional encrypted plaintext retention, and cross-backend audit compatibility.</span></p><p><strong><span>HashCrypt does not decrypt hashes.</span></strong><span> It hashes candidate values and compares the resulting digests against the supplied targets.</span></p><div><hr></div><h2><span>Project Overview</span></h2><p><span>HashCrypt is built around five core components:</span></p><ul><li><p><strong><span>Hash Identification:</span></strong><span> Analyzes hash structure, length, character composition, and recognizable format markers to rank possible algorithms.</span></p></li><li><p><strong><span>Candidate Search:</span></strong><span> Performs bounded dictionary and brute-force searches, including salted and adaptive formats where supported.</span></p></li><li><p><strong><span>Multi-Backend Execution:</span></strong><span> Provides the full-featured Python engine and an experimental Rust CLI/API with asynchronous job support.</span></p></li><li><p><strong><span>User Interfaces:</span></strong><span> Provides a command-line interface and a modern Astro + React dashboard served locally through Flask.</span></p></li><li><p><strong><span>Audit &amp; Analytics:</span></strong><span> Stores local audit records in SQLite and provides history, filtering, statistics, reports, and CSV/JSON exports.</span></p></li></ul><h2><span>Key Features</span></h2>
 Feature | Description
 -- | --
-Hash Identification | Detects and ranks possible hash formats
-Dictionary Search | Tests candidates from a supplied wordlist
-Brute-Force Search | Generates candidates from a configurable character set
-Multi-Algorithm Mode | Tests compatible algorithms when the format is ambiguous
-Multiprocessing | Supports process-based execution
-Live Monitoring | Displays progress, attempts, and execution speed
-Web Dashboard | Provides a local browser-based interface
+Hash Identification | Analyzes and ranks possible hash formats
+Dictionary Search | Tests candidates from supplied or bundled wordlists
+Brute-Force Search | Generates candidates from configurable character sets and length ranges
+Mixed-Algorithm Hashlists | Processes multiple algorithm-qualified targets in a shared candidate pass
+Salted Hash Search | Supports explicit password+salt and salt+password formats
+Adaptive Hash Verification | Supports bounded verification of selected encoded password formats
+Dictionary Mutation | Expands wordlists using configurable transformation rules
+Async Jobs | Supports asynchronous Rust search jobs
+Pause / Resume | Supports job control and checkpoint-based recovery
+Live Monitoring | Displays progress, attempts, execution speed, and ETA
+Astro + React Dashboard | Provides the production dashboard interface
 Audit History | Records completed search passes in SQLite
-Audit Analytics | Provides algorithm comparisons and activity trends
-CSV Export | Exports filtered audit records
+Audit Analytics | Provides algorithm comparisons and daily activity trends
+CSV / JSON Export | Exports filtered audit records
+Encrypted Audit Data | Supports optional AES-256-GCM encrypted plaintext retention
+Python / Rust Compatibility | Shares audit storage and encrypted-audit interoperability
 
-<p><strong><span>Repository:</span></strong><span> </span><a href="https://github.com/abdelrhman-elmsawy/HashCrypt"><span>https://github.com/abdelrhman-elmsawy/HashCrypt</span></a></p><p><strong><span>Issues &amp; Bug Reports:</span></strong><span> </span><a href="https://github.com/abdelrhman-elmsawy/HashCrypt/issues"><span>https://github.com/abdelrhman-elmsawy/HashCrypt/issues</span></a></p><p><strong><span>License:</span></strong><span> MIT License</span></p><div><hr></div><p><em><span>HashCrypt — Built for learning, testing, and authorized security auditing.</span></em></p><!--EndFragment-->
+<p><strong><span>Repository:</span></strong><span> </span><a href="https://github.com/abdelrhman-elmsawy/HashCrypt"><span>https://github.com/abdelrhman-elmsawy/HashCrypt</span></a></p><p><strong><span>Issues &amp; Bug Reports:</span></strong><span> </span><a href="https://github.com/abdelrhman-elmsawy/HashCrypt/issues"><span>https://github.com/abdelrhman-elmsawy/HashCrypt/issues</span></a></p><p><strong><span>Releases:</span></strong><span> </span><a href="https://github.com/abdelrhman-elmsawy/HashCrypt/releases"><span>https://github.com/abdelrhman-elmsawy/HashCrypt/releases</span></a></p><div><hr></div><p><em><span>HashCrypt — Built for learning, testing, and authorized security auditing.</span></em></p><!--EndFragment-->
 </body>
 </html># HashCrypt Documentation
 
-**HashCrypt 2.2.0 — Beta**
+**HashCrypt 2.5.1 — Beta**
 
-HashCrypt is a Python-based hash identification and password-auditing toolkit designed for authorized security assessments, educational coursework, and controlled lab environments.
+HashCrypt is a Python-based hash identification and password-auditing toolkit with an experimental native Rust backend. It is designed for authorized security assessments, educational coursework, and controlled laboratory environments.
 
-It combines hash analysis, dictionary and brute-force candidate searches, a command-line interface, an optional local web dashboard, and SQLite-based audit logging.
+HashCrypt combines hash identification, dictionary and brute-force candidate searches, mixed-algorithm hashlist processing, mutation rules, asynchronous jobs, a command-line interface, and a modern Astro + React dashboard served locally through Flask.
 
-**HashCrypt does not decrypt hashes.** It hashes candidate values and compares the resulting digests against the supplied target.
+It also provides SQLite-based audit history, analytics, CSV/JSON exports, optional encrypted plaintext retention, and cross-backend audit compatibility.
+
+**HashCrypt does not decrypt hashes.** It hashes candidate values and compares the resulting digests against the supplied targets.
 
 ---
 
 ## Project Overview
 
-HashCrypt is built around four core components:
+HashCrypt is built around five core components:
 
 - **Hash Identification:** Analyzes hash structure, length, character composition, and recognizable format markers to rank possible algorithms.
-- **Candidate Search:** Performs dictionary-based and brute-force searches using configurable parameters.
-- **User Interfaces:** Provides a command-line interface and an optional Flask web dashboard.
-- **Audit & Analytics:** Stores local audit records in SQLite and provides statistics, filtering, reports, and CSV export.
+- **Candidate Search:** Performs bounded dictionary and brute-force searches, including salted and adaptive formats where supported.
+- **Multi-Backend Execution:** Provides the full-featured Python engine and an experimental Rust CLI/API with asynchronous job support.
+- **User Interfaces:** Provides a command-line interface and a modern Astro + React dashboard served locally through Flask.
+- **Audit & Analytics:** Stores local audit records in SQLite and provides history, filtering, statistics, reports, and CSV/JSON exports.
 
 ## Key Features
 
 | Feature | Description |
 |---|---|
-| Hash Identification | Detects and ranks possible hash formats |
-| Dictionary Search | Tests candidates from a supplied wordlist |
-| Brute-Force Search | Generates candidates from a configurable character set |
-| Multi-Algorithm Mode | Tests compatible algorithms when the format is ambiguous |
-| Multiprocessing | Supports process-based execution |
-| Live Monitoring | Displays progress, attempts, and execution speed |
-| Web Dashboard | Provides a local browser-based interface |
+| Hash Identification | Analyzes and ranks possible hash formats |
+| Dictionary Search | Tests candidates from supplied or bundled wordlists |
+| Brute-Force Search | Generates candidates from configurable character sets and length ranges |
+| Mixed-Algorithm Hashlists | Processes multiple algorithm-qualified targets in a shared candidate pass |
+| Salted Hash Search | Supports explicit password+salt and salt+password formats |
+| Adaptive Hash Verification | Supports bounded verification of selected encoded password formats |
+| Dictionary Mutation | Expands wordlists using configurable transformation rules |
+| Async Jobs | Supports asynchronous Rust search jobs |
+| Pause / Resume | Supports job control and checkpoint-based recovery |
+| Live Monitoring | Displays progress, attempts, execution speed, and ETA |
+| Astro + React Dashboard | Provides the production dashboard interface |
 | Audit History | Records completed search passes in SQLite |
-| Audit Analytics | Provides algorithm comparisons and activity trends |
-| CSV Export | Exports filtered audit records |
+| Audit Analytics | Provides algorithm comparisons and daily activity trends |
+| CSV / JSON Export | Exports filtered audit records |
+| Encrypted Audit Data | Supports optional AES-256-GCM encrypted plaintext retention |
+| Python / Rust Compatibility | Shares audit storage and encrypted-audit interoperability |
 
-## Supported Algorithms
+## Supported Algorithms and Formats
 
-The built-in candidate-search engine supports:
+HashCrypt supports a range of raw digest, salted, adaptive, and encoded formats.
+
+### Built-in Candidate-Search Engine
 
 - MD5
 - Raw MD4
 - NTLM
 - SHA-1
+- RIPEMD-160
 - SHA-224, SHA-256, SHA-384, SHA-512
+- SHA-512/224 and SHA-512/256
 - SHA3-224, SHA3-256, SHA3-384, SHA3-512
 - BLAKE2b and BLAKE2s
+- Legacy LM
 
-The identifier also recognizes additional formats, including bcrypt, Argon2, PBKDF2, Unix crypt formats, and selected MySQL formats.
+### Salted Fast-Hash Formats
 
-**Important:** Identifying a format does not necessarily mean the built-in search engine supports searching it.
+Eight explicit formats are supported:
+
+- MD5 password+salt and salt+password
+- SHA-1 password+salt and salt+password
+- SHA-256 password+salt and salt+password
+- SHA-512 password+salt and salt+password
+
+### Encoded and Adaptive Formats
+
+Depending on the selected backend and optional dependencies, bounded candidate verification is available for:
+
+- bcrypt
+- sha512crypt
+- phpass
+- MD5-crypt
+- SHA-256-crypt
+- PBKDF2-HMAC-SHA1/SHA256/SHA512
+- Django PBKDF2 and Django SHA-1
+- Drupal 7
+- Joomla salted MD5
+- ASP.NET Identity V3
+- scrypt
+- Argon2id, Argon2i, and Argon2d
+- NetNTLMv1 and NetNTLMv2
+- Kerberos 5 TGS-REP and AS-REP etype-23
+- WPA PMKID and WPA EAPOL capture formats
+
+**Important:** Encoded and adaptive candidate verification is subject to strict candidate and work-factor limits. Some formats recognized by the identifier remain identification-only.
+
+Hash identification is heuristic. A matching length and character set do not prove which algorithm generated a hash.
+
+For detailed support and backend differences, see the Supported Algorithms and Reference Feature Parity documentation.
+
+## Requirements
+
+- Python 3.9–3.13.
+- Git for cloning the repository.
+- Flask 2.3 or newer for the optional web dashboard.
+- Rust stable toolchain for building the experimental Rust backend.
+- Optional dependencies for encryption, adaptive formats, and production WSGI hosting.
 
 ## Quick Start
-
-### Requirements
-
-- Python 3.9 or newer.
-- Git.
-- Flask 2.3 or newer (only for the optional web dashboard).
 
 ### Installation
 
@@ -92,6 +145,7 @@ Create and activate a virtual environment.
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 ```
 
 **Linux / Kali Linux**
@@ -99,19 +153,29 @@ py -m venv .venv
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 ```
 
-Install HashCrypt:
+Install the core application:
 
 ```bash
-python -m pip install --upgrade pip
 python -m pip install -e .
 ```
 
-For the optional dashboard:
+Install optional features as needed:
 
 ```bash
+# Web dashboard
 python -m pip install -e ".[web]"
+
+# Encrypted audit plaintext storage
+python -m pip install -e ".[secure]"
+
+# Adaptive and encoded hash formats
+python -m pip install -e ".[adaptive]"
+
+# Combined installation
+python -m pip install -e ".[web,secure,adaptive]"
 ```
 
 ### Basic Commands
@@ -140,6 +204,12 @@ Run a brute-force search:
 hashcrypt crack <HASH> --algo sha256 --brute abcxyz --lengths 1 3 --threads 4
 ```
 
+Search multiple targets:
+
+```bash
+hashcrypt hashlist targets.txt -w wordlist.txt
+```
+
 View audit history and statistics:
 
 ```bash
@@ -147,64 +217,145 @@ hashcrypt history
 hashcrypt stats
 ```
 
-Launch the web dashboard:
+Export audit records:
+
+```bash
+hashcrypt export --format csv --output audit.csv
+hashcrypt export --format json --output audit.json
+```
+
+Launch the local dashboard:
 
 ```bash
 hashcrypt web --host 127.0.0.1 --port 5000
 ```
 
-Then open:
+Open:
 
 http://127.0.0.1:5000/
 
 ## Web Dashboard
 
-The optional dashboard provides a visual workspace for running and monitoring auditing jobs.
+The production dashboard is built with Astro + React and served locally through the optional Flask application.
 
 It includes:
 
-- Hash identification preview.
+- Hash identification and format selection.
+- Python search sessions and experimental Rust jobs.
 - Dictionary and brute-force configuration.
-- Keyspace estimates before starting brute-force jobs.
-- Live job progress and execution statistics.
-- Job cancellation.
-- Audit history with search and filters.
-- CSV export.
-- Per-algorithm comparisons.
-- Daily activity reports for 7, 30, and 90 days.
+- Mixed-format hashlist workflows.
+- Wordlist management and dictionary mutation.
+- Live progress, execution speed, and ETA.
+- Job cancellation and supported pause/resume workflows.
+- Checkpoint recovery and validation.
+- Audit history with filtering and export.
+- Audit analytics and algorithm comparisons.
+- Local benchmark workspace.
+- Accessible desktop and mobile layouts.
+- Light and dark themes.
 
-The dashboard is restricted to local loopback access. It has no authentication layer and must not be exposed to public or untrusted networks.
+The legacy Flask-rendered page remains available as a source fallback when built frontend assets are unavailable.
 
-## Audit & Reporting
+### Dashboard Security
 
-HashCrypt uses SQLite to maintain local audit records.
+The default dashboard is designed for local, single-operator use.
+
+- The default local dashboard does not provide user authentication.
+- Keep the default dashboard bound to loopback.
+- Optional protected hosting supports HTTP Basic Authentication, hostname restrictions, and HTTPS-only same-origin mutations.
+- The experimental Rust API remains loopback-only and is not approved for public remote deployment.
+
+Do not expose unauthenticated dashboard or job-submission endpoints to untrusted networks.
+
+## Experimental Rust Backend
+
+HashCrypt includes a separate native Rust crate providing:
+
+- Digest generation and hash identification.
+- Bounded dictionary and brute-force searches.
+- Salted and adaptive search workflows.
+- Encoded-format candidate verification with safety limits.
+- Mixed-format hashlists.
+- Mutation-aware asynchronous jobs.
+- Persisted job checkpoints and same-backend resume.
+- Shared SQLite audit storage.
+- Filtered CSV/JSON history export.
+- Python-compatible encrypted-audit interoperability.
+- A CLI and loopback-only Axum API.
+
+Python remains the default full-featured application. Rust is experimental and does not replace the Python application.
+
+Rust job checkpoints are distinct from Python dashboard checkpoints. Resume is backend-specific; cross-backend checkpoint conversion is not supported.
+
+To build and test Rust:
+
+```bash
+cd rust
+cargo test --all-targets
+cargo build --release
+```
+
+See the Rust backend guide for detailed instructions.
+
+## Audit History and Reporting
+
+HashCrypt uses SQLite for local audit records.
 
 The audit system supports:
 
 - Successful and unsuccessful search-pass records.
-- Attempt counts and execution duration.
 - Algorithm-specific statistics.
-- Partial hash searches.
+- Attempt counts and execution duration.
+- Hash rate and candidate counts.
 - Algorithm and result filters.
-- Inclusive UTC date-range filters.
-- CSV export of matching records.
-- Daily activity trends and aggregate reports.
+- Partial target-hash search.
+- Inclusive UTC date-range filtering.
+- CSV and JSON exports.
+- Daily activity reports and algorithm comparisons.
 
-Recovered plaintext is not stored in the audit database by default. Explicit opt-in is required.
+Recovered plaintext is not stored by default.
+
+Optional encrypted retention uses AES-256-GCM with PBKDF2-HMAC-SHA256 key derivation. Encrypted values remain hidden until explicitly unlocked.
+
+Python and Rust support compatible HCPT v1 encrypted-audit data.
+
+Treat audit databases and exported records as sensitive information.
+
+## Portable Releases
+
+Prebuilt Windows and Linux applications are available from the GitHub Releases page.
+
+**Latest release: v2.5.1**
+
+- Windows x64 portable ZIP.
+- Linux x86_64 portable TAR.GZ.
+- SHA-256 checksums.
+- Build provenance information.
+
+[[Download HashCrypt Releases](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/latest)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/latest)
+
+These are portable console applications with a browser-based local dashboard, not native desktop GUI installers.
+
+The Windows executable is not code-signed. Linux binaries target x86_64 systems with compatible glibc.
 
 ## Documentation
 
-Detailed guides will be added to this Wiki:
+Detailed guides are available in this Wiki:
 
 - [[Getting Started]]
 - [[Installation & Setup]]
 - [[CLI Reference]]
 - [[Supported Algorithms]]
+- [[Rust Backend]]
 - [[Web Dashboard]]
+- [[Hashlist & Mutation]]
+- [[Async Jobs & Checkpoints]]
 - [[Audit History & Reports]]
 - [[Security & Privacy]]
 - [[Troubleshooting]]
 - [[Changelog]]
+
+For repository-level technical documentation, see the project README and the `docs/` directory.
 
 ## Security & Authorized Use
 
@@ -217,19 +368,22 @@ HashCrypt is intended strictly for:
 
 Never use this software to access accounts, systems, or data without authorization.
 
-Always protect wordlists, audit databases, and any recovered credentials. Treat databases containing explicitly stored plaintext as sensitive information.
+Always protect wordlists, audit databases, exported records, and recovered credentials.
+
+HashCrypt is an auditing and educational tool, not a password-storage system.
 
 ## Project Information
 
 | Property | Details |
 |---|---|
 | Project | HashCrypt |
-| Current Version | 2.2.0 |
+| Current Version | 2.5.1 |
 | Status | Beta |
-| Language | Python |
-| Supported Python | 3.9 – 3.13 |
+| Primary Language | Python |
+| Experimental Backend | Rust |
+| Supported Python | 3.9–3.13 |
 | Database | SQLite |
-| Dashboard | Flask (Optional) |
+| Dashboard | Astro + React, served by Flask |
 | License | MIT |
 | Maintainer | Abdelrhman Elmsawy |
 
@@ -237,7 +391,7 @@ Always protect wordlists, audit databases, and any recovered credentials. Treat 
 
 **Issues & Bug Reports:** https://github.com/abdelrhman-elmsawy/HashCrypt/issues
 
-**License:** MIT License
+**Releases:** https://github.com/abdelrhman-elmsawy/HashCrypt/releases
 
 ---
 
