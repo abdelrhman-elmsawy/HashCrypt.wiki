@@ -1,6 +1,6 @@
 # HashCrypt Documentation
 
-**HashCrypt 2.5.5**
+**HashCrypt 2.5.7**
 
 HashCrypt is a Python-based hash identification and password-auditing toolkit with an experimental native Rust backend. It is designed for authorized security assessments, educational coursework, and controlled laboratory environments.
 
@@ -12,31 +12,34 @@ It also provides SQLite-based audit history, analytics, CSV/JSON exports, option
 
 ---
 
-## What's New in v2.5.5
+## What's New in v2.5.7
 
-HashCrypt 2.5.5 is a stable maintenance release for Windows x64 and Linux x86_64. Its main change is improved reliability of Python dashboard checkpoints on Windows.
+HashCrypt 2.5.7 is a stable feature and reliability release for Windows x64 and Linux x86_64. It completes the Python Jobs API lifecycle and connects the Astro Python Live Session to the same ID-based job contract used by the dashboard.
 
-### Windows Checkpoint Reliability
+### Python Jobs API and Dashboard Integration
 
-- Serializes checkpoint reads, writes, and deletion within the running Python process, preventing dashboard polling from racing an in-process checkpoint replacement.
-- Retries transient Windows `PermissionError` sharing violations during atomic `os.replace`, using a bounded exponential backoff.
-- Keeps checkpoint writes atomic by writing to a temporary file in the same directory before replacement.
-- Removes incomplete temporary files if a save ultimately fails; the previous valid checkpoint is not intentionally deleted before a successful replacement.
-- Keeps checkpoint payloads bounded and JSON-safe. Recovered plaintext is not stored in checkpoint files.
-- Preserves separate Python and Rust checkpoint formats and same-backend-only resume behavior.
+- Adds Python Jobs API operations to create jobs, list jobs, inspect an individual job, pause, resume, cancel, inspect its checkpoint, and discard an unavailable checkpoint.
+- Assigns stable opaque IDs to Python jobs and binds lifecycle and checkpoint operations to the matching ID. ID checks are repeated under the worker lock so stale requests cannot control a replacement worker.
+- Keeps Python checkpoints server-owned. Job snapshots and checkpoint metadata do not expose target hashes, salts, candidate lists, private file paths, mutation rules, or recovered plaintext.
+- Recovers a checkpoint after a Python process restart as an interrupted job snapshot and resumes it through the same job ID, without sending candidate data back to the browser.
+- Routes the Astro Python Live Session through the Jobs API. A narrow compatibility bridge remains for older Python servers that advertise list-only Jobs capabilities.
+- Displays checkpoint validation failures in the dashboard and provides an explicit discard action for unavailable checkpoints after the job is inactive.
+- Preserves the distinct backend execution models: Python supports one current worker per process, while Rust supports multiple asynchronous jobs.
 
-### v2.5.5 Verification
+### v2.5.7 Verification
 
-- Python self-tests: **841 passed / 0 failed** on each supported Python version (3.9–3.13).
-- Rust crate tests: **84 passed / 0 failed** on Ubuntu and **83 passed / 0 failed** on Windows.
-- Astro desktop/mobile Chromium browser suite: **158 passed**.
-- Live Python Flask and Rust Axum browser integration: **43 passed**, including dictionary searches, raw/salted/adaptive/encoded formats, mixed hashlists, job lifecycle controls, and Rust process-restart checkpoint recovery.
-- CodeQL analysis completed successfully for Python, Rust, JavaScript/TypeScript, and GitHub Actions.
-- Windows x64 and Linux x86_64 portable builds passed clean-runner extraction and smoke verification.
+- Python self-tests: **859 passed / 0 failed** on each supported Python version (3.9–3.13).
+- Astro desktop/mobile Chromium browser suite: **162 passed**.
+- Live Python Flask and Rust Axum browser integration: **43 passed**.
+- Rust formatting, Clippy, and crate tests passed on Ubuntu and Windows; SQLite interoperability passed.
+- Python source and wheel distributions built successfully.
+- Release-source CI completed successfully with **12/12 jobs**. The portable release workflow completed successfully with **5/5 jobs**, including Windows/Linux builds, clean-runner verification, SHA-256 checksum and build-provenance generation, and publication.
 
-**Official release:** [[HashCrypt v2.5.5](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/tag/v2.5.5)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/tag/v2.5.5)
+**Official release:** [[HashCrypt v2.5.7](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/tag/v2.5.7)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/tag/v2.5.7)
 
-**Source commit:** [[9211b4e](https://github.com/abdelrhman-elmsawy/HashCrypt/commit/9211b4eb4f00656f33e02b857fc4d957d321a8c2)](https://github.com/abdelrhman-elmsawy/HashCrypt/commit/9211b4eb4f00656f33e02b857fc4d957d321a8c2)
+**Release source commit:** [[91ba034](https://github.com/abdelrhman-elmsawy/HashCrypt/commit/91ba034af24fc2dc5204dd9c02f01d4b5b66af57)](https://github.com/abdelrhman-elmsawy/HashCrypt/commit/91ba034af24fc2dc5204dd9c02f01d4b5b66af57)
+
+**Release CI:** [12/12 jobs successful](https://github.com/abdelrhman-elmsawy/HashCrypt/actions/runs/49452162543) · **Portable release:** [5/5 jobs successful](https://github.com/abdelrhman-elmsawy/HashCrypt/actions/runs/49452162423)
 
 ---
 
@@ -61,8 +64,8 @@ HashCrypt is built around five core components:
 | Salted Hash Search | Supports explicit password+salt and salt+password formats |
 | Adaptive Hash Verification | Supports bounded verification of selected encoded password formats |
 | Dictionary Mutation | Expands wordlists using configurable transformation rules |
-| Async Jobs | Supports asynchronous Rust search jobs |
-| Pause / Resume | Supports job control and checkpoint-based recovery |
+| Async Jobs | Provides the Python single-worker job lifecycle and the separate Rust multi-job asynchronous lifecycle |
+| Pause / Resume | Provides backend-specific job controls and checkpoint-based recovery, with same-backend resume only |
 | Live Monitoring | Displays progress, attempts, execution speed, and ETA |
 | Astro + React Dashboard | Provides the production dashboard interface |
 | Audit History | Records completed search passes in SQLite |
@@ -247,13 +250,14 @@ The production dashboard is built with Astro + React and served locally through 
 It includes:
 
 - Hash identification and format selection.
-- Python search sessions and experimental Rust jobs.
+- Python Jobs API workflows and experimental Rust asynchronous jobs.
 - Dictionary and brute-force configuration.
 - Mixed-format hashlist workflows.
 - Wordlist management and dictionary mutation.
 - Live progress, execution speed, and ETA.
-- Job cancellation and supported pause/resume workflows.
-- Checkpoint recovery and validation.
+- Python job creation, listing, per-job detail, pause, resume, and cancellation through stable job IDs.
+- Backend-specific checkpoint inspection, recovery, validation, and supported discard actions.
+- A compatibility bridge for older Python servers that expose list-only Jobs capabilities; stable-ID detail actions are disabled on that legacy path.
 - Audit history with filtering and export.
 - Audit analytics and algorithm comparisons.
 - Local benchmark workspace.
@@ -289,7 +293,7 @@ HashCrypt includes a separate native Rust crate providing:
 - Python-compatible encrypted-audit interoperability.
 - A CLI and loopback-only Axum API.
 
-Python remains the default full-featured application. Rust is experimental and does not replace the Python application.
+Python remains the default full-featured application and now exposes its own ID-based Jobs API while retaining one current worker per process. Rust is experimental, supports multiple asynchronous jobs, and does not replace the Python application.
 
 Rust job checkpoints are distinct from Python dashboard checkpoints. Resume is backend-specific; cross-backend checkpoint conversion is not supported.
 
@@ -319,9 +323,9 @@ The audit system supports:
 - CSV and JSON exports.
 - Daily activity reports and algorithm comparisons.
 
-Recovered plaintext is not stored by default.
+Recovered plaintext is not stored by default. Job snapshots and checkpoint metadata are redacted and do not expose recovered plaintext or candidate data.
 
-Optional encrypted retention uses AES-256-GCM with PBKDF2-HMAC-SHA256 key derivation. Encrypted values remain hidden until explicitly unlocked.
+Optional encrypted retention uses AES-256-GCM with PBKDF2-HMAC-SHA256 key derivation. Encrypted values remain hidden until explicitly unlocked through a valid unlock session.
 
 Python and Rust support compatible HCPT v1 encrypted-audit data.
 
@@ -331,22 +335,24 @@ Treat audit databases and exported records as sensitive information.
 
 Prebuilt Windows and Linux applications are distributed through GitHub Releases.
 
-**Target documentation version: v2.5.5**
+**Target documentation version: v2.5.7**
 
-Release assets are published on the GitHub Releases page when the corresponding release workflow completes successfully.
+The official **v2.5.7** release was published on **December 15, 2026**. The release workflow completed its Windows x64 and Linux x86_64 portable builds, clean-runner verification, checksum/provenance generation, and publication successfully.
 
-The official **v2.5.5** release is published and includes:
+Release assets:
 
-- [[Windows x64 portable ZIP](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.5/hashcrypt-2.5.5-windows-x64.zip)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.5/hashcrypt-2.5.5-windows-x64.zip).
-- [[Linux x86_64 portable TAR.GZ](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.5/hashcrypt-2.5.5-linux-x86_64.tar.gz)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.5/hashcrypt-2.5.5-linux-x86_64.tar.gz).
-- [[SHA-256 checksums](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.5/SHA256SUMS.txt)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.5/SHA256SUMS.txt).
-- [[Build provenance](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.5/BUILD-PROVENANCE.txt)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.5/BUILD-PROVENANCE.txt).
+- [[Windows x64 portable ZIP](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.7/hashcrypt-2.5.7-windows-x64.zip)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.7/hashcrypt-2.5.7-windows-x64.zip).
+- [[Linux x86_64 portable TAR.GZ](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.7/hashcrypt-2.5.7-linux-x86_64.tar.gz)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.7/hashcrypt-2.5.7-linux-x86_64.tar.gz).
+- [[SHA-256 checksums](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.7/SHA256SUMS.txt)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.7/SHA256SUMS.txt).
+- [[Build provenance](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.7/BUILD-PROVENANCE.txt)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/download/v2.5.7/BUILD-PROVENANCE.txt).
 
 [[View all HashCrypt releases](https://github.com/abdelrhman-elmsawy/HashCrypt/releases)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases) · [[Download latest release](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/latest)](https://github.com/abdelrhman-elmsawy/HashCrypt/releases/latest)
 
 These are portable console applications with a browser-based local dashboard, not native desktop GUI installers.
 
 The Windows executable is not code-signed. Linux binaries target x86_64 systems with compatible glibc.
+
+---
 
 ## Security and Legacy Compatibility
 
@@ -380,7 +386,11 @@ Detailed guides are available in this Wiki:
 - [[Troubleshooting]]
 - [[Changelog]]
 
-For repository-level technical documentation, see the project README and the `docs/` directory.
+For repository-level technical documentation, see the project README and the `docs/` directory, especially:
+
+- [API Contract](https://github.com/abdelrhman-elmsawy/HashCrypt/blob/main/docs/API-CONTRACT.md)
+- [Flask to Astro behavior parity](https://github.com/abdelrhman-elmsawy/HashCrypt/blob/main/docs/ASTRO-FLASK-PARITY.md)
+- [Launch readiness roadmap](https://github.com/abdelrhman-elmsawy/HashCrypt/blob/main/docs/LAUNCH-READINESS-ROADMAP.md)
 
 ## Security & Authorized Use
 
@@ -402,7 +412,7 @@ HashCrypt is an auditing and educational tool, not a password-storage system.
 | Property | Details |
 |---|---|
 | Project | HashCrypt |
-| Documentation Version | 2.5.5 |
+| Documentation Version | 2.5.7 |
 | Status | Stable |
 | Primary Language | Python |
 | Experimental Backend | Rust |
